@@ -322,3 +322,10 @@ Comprehensive improvement session covering security, testing, performance, and U
 - **Nije moguće popraviti**: `marcel` (1.2.1, zadnji 2.1.0) drži `activestorage 8.1.4.1` (`~> 1.0`), `net-ssh` (7.3.10, zadnji 8.1.2) drži `kamal 2.12.0` (`~> 7.3`). Oba su već zadnje verzije svojih roditelja — čeka se upstream.
 - **Ažurirano**: [08-testiranje](playbook/08-testiranje.md) — Chrome driver opcije i postupak za povremene system test padove.
 - **Pravilo**: "flaky" system test prvo reproduciraj u fiksnom redoslijedu i provjeri da li request stiže do servera — tek onda zaključuj.
+
+## 2026-12-02 — README: benchmark tri implementacije (Rails, Laravel for Rust, Carlos)
+
+- **Dodano**: sekcija "Benchmarks: three implementations compared" u `README.md`, identična u sva tri repozitorija (`Ruby-Austria/treasure_hunt`, `misabegovic/treasure_hunt_laravel_rust`, `misabegovic/treasure_hunt_carlosframework`).
+- **Postavka**: jedna mašina (4 vCPU, 16 GB), svaka aplikacija kako je isporučena za produkciju — Rails: Ruby 4.0.10 + YJIT + jemalloc, Thruster ispred Puma (jedan proces, 3 threada), Solid Queue u Pumi, PostgreSQL 16. Isti ekrani, `hey`, 10 s po mjerenju, sve 200.
+- **Rezultati za Rails**: medijan 2.4–8.1 ms sa jednim klijentom, 136–541 req/s sa 50 klijenata, 427 MB PSS (od toga Solid Queue 249 MB), boot 1.5 s, image 919 MB, Lighthouse mobile 91–93, 419 testova za 10.6 s.
+- **Nalaz**: jedan Puma proces (default) koristi otprilike jedno jezgro — `WEB_CONCURRENCY` na broj jezgara bi podigao throughput uz cijenu memorije. System testovi (9) nisu mogli raditi u benchmark kontejneru (Chrome 158 vs instalirani Selenium) — nije problem aplikacije.
