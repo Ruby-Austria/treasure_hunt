@@ -329,3 +329,9 @@ Comprehensive improvement session covering security, testing, performance, and U
 - **Postavka**: jedna mašina (4 vCPU, 16 GB), svaka aplikacija kako je isporučena za produkciju — Rails: Ruby 4.0.10 + YJIT + jemalloc, Thruster ispred Puma (jedan proces, 3 threada), Solid Queue u Pumi, PostgreSQL 16. Isti ekrani, `hey`, 10 s po mjerenju, sve 200.
 - **Rezultati za Rails**: medijan 2.4–8.1 ms sa jednim klijentom, 136–541 req/s sa 50 klijenata, 427 MB PSS (od toga Solid Queue 249 MB), boot 1.5 s, image 919 MB, Lighthouse mobile 91–93, 419 testova za 10.6 s.
 - **Nalaz**: jedan Puma proces (default) koristi otprilike jedno jezgro — `WEB_CONCURRENCY` na broj jezgara bi podigao throughput uz cijenu memorije. System testovi (9) nisu mogli raditi u benchmark kontejneru (Chrome 158 vs instalirani Selenium) — nije problem aplikacije.
+
+## 2026-12-02 — Dependabot: image_processing 2.2.2, webmock 3.38.0, actions/upload-artifact v7
+
+- **Mergeano**: #54 (`image_processing` 2.2.1 → 2.2.2) i #55 (`webmock` 3.37.0 → 3.38.0), squash. Oba zajedno lokalno provjerena na Ruby 4.0.10: 419 testova, 0 grešaka; rubocop, bundler-audit i brakeman čisti. CI na oba PR-a zelen (svih šest jobova).
+- **Ručno**: `actions/upload-artifact` v6 → v7 u `.github/workflows/ci.yml`. Stari Dependabot branch (`dependabot/github_actions/actions/upload-artifact-7`) nema zajedničku historiju sa `main` (prethodi open-source rewrite-u), pa se nije mogao mergeati. v7 samo dodaje opcioni input `archive` (default `true`) i ostaje na Node 24; `name`, `path` i `if-no-files-found` koje koristimo su nepromijenjeni.
+- **Stari ccr-* branchevi** (`ccr-3f3c26d2-aigzv1`, `ccr-52fe37ed-5a23zx`, `ccr-84ce49b2-64aj47`) su već na `main` kroz #17, #39 i #53; ostavljeni su.
