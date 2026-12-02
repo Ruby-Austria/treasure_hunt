@@ -335,3 +335,12 @@ Comprehensive improvement session covering security, testing, performance, and U
 - **Mergeano**: #54 (`image_processing` 2.2.1 → 2.2.2) i #55 (`webmock` 3.37.0 → 3.38.0), squash. Oba zajedno lokalno provjerena na Ruby 4.0.10: 419 testova, 0 grešaka; rubocop, bundler-audit i brakeman čisti. CI na oba PR-a zelen (svih šest jobova).
 - **Ručno**: `actions/upload-artifact` v6 → v7 u `.github/workflows/ci.yml`. Stari Dependabot branch (`dependabot/github_actions/actions/upload-artifact-7`) nema zajedničku historiju sa `main` (prethodi open-source rewrite-u), pa se nije mogao mergeati. v7 samo dodaje opcioni input `archive` (default `true`) i ostaje na Node 24; `name`, `path` i `if-no-files-found` koje koristimo su nepromijenjeni.
 - **Stari ccr-* branchevi** (`ccr-3f3c26d2-aigzv1`, `ccr-52fe37ed-5a23zx`, `ccr-84ce49b2-64aj47`) su već na `main` kroz #17, #39 i #53; ostavljeni su.
+
+## 2026-12-02 — Fix: system testovi padaju na novom Chrome-u (Capybara reset sa origin "*")
+
+- **Simptom**: nakon merge-a #54/#55 i upload-artifact v7, `system-test` job na `main` (bfcb5df) pao: prvi test prolazi, ostali `Selenium::WebDriver::Error::InvalidArgumentError: invalid argument: * is not a valid URL`, pa `Unable to find field "Email"` / "Greetings, Admin." umjesto "Sign in.".
+- **Root cause**: Capybara 3.40.0 (zadnja izdata verzija) u `ChromeDriver#reset!` zove `Storage.clearDataForOrigin(origin: "*")`; današnji Chrome više ne prihvata `*` kao origin. Reset pukne, kolačići ostanu, sljedeći test je i dalje ulogovan. Nema veze sa dependency bump-ovima — PR-ovi su prošli 26.11. na starijem Chrome-u na runneru.
+- **Dokaz**: lokalno (Chrome 158) bez fixa 9/9 system testova pada istom greškom; sa fixom 9/9 prolazi u 3 od 3 uzastopna run-a (~9 s suite).
+- **Fix**: modul `ChromeResetWithoutWildcardOrigin` u `test/application_system_test_case.rb`, prependan na `Capybara::Selenium::Driver::ChromeDriver`: presreće samo `clearDataForOrigin` sa `*` i umjesto toga zove `Network.clearBrowserCookies` + `clearDataForOrigin` za origin test servera (local storage).
+- **Ispravka**: unos "README: benchmark" od danas kaže da je pad system testova "problem kontejnera, ne aplikacije" — to je bilo pogrešno; README sekcije u sva tri repozitorija su ispravljene.
+- **Ažurirano**: [08-testiranje](playbook/08-testiranje.md) — Capybara reset na novom Chrome-u.

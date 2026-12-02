@@ -204,6 +204,8 @@ end
 
 **Chrome driver opcije** žive u `test/application_system_test_case.rb` (system testovi nasljeđuju `ApplicationSystemTestCase`). `profile.password_manager_leak_detection` mora ostati `false`: fixture lozinka (`password123`) je na Chrome listi procurjelih lozinki, pa nakon uspješnog login-a Chrome otvara upozorenje koje "pojede" tipke sljedećeg login-a u istom browseru. Simptom je order-dependent flake — `fill_in` ostavi prazna polja, `POST /login` se nikad ne pošalje, test pada sa `Unable to find link or button "Logout"` ili ostane na pogrešnoj stranici.
 
+**Capybara reset na novom Chrome-u**: Capybara 3.40 (zadnja verzija) briše sesiju sa `Storage.clearDataForOrigin(origin: "*")`, što današnji Chrome odbija (`invalid argument: * is not a valid URL`). Reset pukne, a sljedeći test počinje i dalje ulogovan (`Unable to find field "Email"`, ili nađe "Greetings, Admin." umjesto "Sign in."). Prvi test u run-u prolazi, svi poslije padaju. `ChromeResetWithoutWildcardOrigin` u `test/application_system_test_case.rb` presreće samo taj poziv: kolačiće briše kroz `Network.clearBrowserCookies`, a local storage za origin test servera. Kad Capybara izda verziju koja ovo popravi, modul se može obrisati.
+
 **Kad system test pada povremeno**: ne proglašavaj ga flaky-jem. Pokreni par testova u fiksnom redoslijedu (`i_suck_and_my_tests_are_order_dependent!`), uporedi `log/test.log` uspješnog i neuspješnog run-a (da li je request uopšte stigao do servera) i pogledaj `tmp/screenshots/`.
 
 ## Pokretanje testova

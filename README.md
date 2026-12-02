@@ -131,8 +131,8 @@ Lines of code counted with [scc](https://github.com/boyter/scc), without docs, g
 | Views and frontend | 2.5k ERB, 0.5k JS | 4.1k TypeScript (React) | 0.9k templates, 1.2k CSS, 0.1k JS |
 | Migrations | 3.7k Ruby (83 migration and schema files) | 0.2k | 0.1k |
 | Tests | 4.2k lines: 419 tests + 9 system tests | 2.1k lines: 116 tests | 2.2k lines: 81 tests + perf and browser tests |
-| Test suite run | 10.6 s | 3 s | 2.5 s |
-| Full CI gate, cold / warm cache | 28 s (lint, audits, tests; no compiling) | 115 s / 8 s | 156 s / 20 s (`make ci`) |
+| Test suite run | 10.6 s, plus 8.9 s for the system tests | 3 s | 2.5 s |
+| Full CI gate, cold / warm cache | 28 s (lint, audits, tests; no compiling), plus 15 s for the system tests | 115 s / 8 s | 156 s / 20 s (`make ci`) |
 | Rebuild after a one-line change | not needed | 3.7 s debug, 40 s release | 0.4–1.5 s |
 
 ### Feature parity
@@ -154,7 +154,7 @@ Both ports dropped the unused hunt price and made the estimated duration and eac
 - **Rails** runs one Puma process, the shipped default, so it uses about one core. Setting `WEB_CONCURRENCY` to the core count would raise its throughput, at the cost of memory.
 - **Laravel for Rust** serves its HTML, JavaScript and CSS uncompressed: its JavaScript is 536 kB raw and 155 kB gzipped. This is most of its gap on mobile. Its image also carries all of `node_modules` (349 MB, dev tools included) and an unstripped 58 MB binary.
 - **Carlos** compresses only the framework's own files. Its `app.css` (69 kB, 13 kB gzipped) and its HTML go out uncompressed, and its self-hosted fonts are served with `Cache-Control: no-cache`. On CARLOS the platform's edge may compress responses; these numbers come from the binary directly. The repository has no CI workflow yet, so `make ci` runs only locally.
-- Rails' 9 system tests could not run in the benchmark container, whose Chrome 158 did not work with the installed Selenium; they are not in the timings.
+- Rails' system tests broke on current Chrome: Capybara 3.40 resets the browser with a `*` origin that Chrome now rejects. `test/application_system_test_case.rb` works around it, and the timings above were taken with that fix.
 - Docker build times include pulling the base images. The Rust and Go timings start from an empty build cache.
 
 ## Contributing
